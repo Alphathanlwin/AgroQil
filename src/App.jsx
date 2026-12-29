@@ -7,6 +7,12 @@ const locations = {
   Labutta: { township: 'Labutta Township', rain: 108, temp: 30, humidity: 84, soil: 58, flood: 'Elevated', crop: 'Monitor' },
 }
 
+const previewableImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp'])
+
+function isPreviewableImage(file) {
+  return previewableImageTypes.has(file.type)
+}
+
 const icons = {
   arrow: <path d="M5 12h14m-6-6 6 6-6 6" />,
   arrowUp: <path d="m7 14 5-5 5 5" />,
@@ -126,7 +132,7 @@ function App() {
   function selectPhoto(event) {
     const file = event.target.files?.[0]
     if (!file) return
-    if (!file.type.startsWith('image/')) return
+    if (!isPreviewableImage(file)) return
     if (photo) URL.revokeObjectURL(photo)
     setPhoto(URL.createObjectURL(file))
     setPhotoName(file.name)
@@ -307,13 +313,13 @@ function App() {
                   <p>{photoName}</p>
                 </div>
               ) : (
-                <button type="button" className="upload-zone" onClick={() => uploadRef.current?.click()} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const file = event.dataTransfer.files?.[0]; if (file?.type.startsWith('image/')) { setPhoto(URL.createObjectURL(file)); setPhotoName(file.name) } }}>
+                <button type="button" className="upload-zone" onClick={() => uploadRef.current?.click()} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const file = event.dataTransfer.files?.[0]; if (file && isPreviewableImage(file)) { setPhoto(URL.createObjectURL(file)); setPhotoName(file.name) } }}>
                   <span className="upload-icon"><Icon name="upload" size={19} /></span>
                   <strong>Drop a rice leaf photo here</strong>
-                  <span>or <u>browse files</u> · JPG or PNG</span>
+                  <span>or <u>browse files</u> · JPG, PNG or WebP</span>
                 </button>
               )}
-              <input ref={uploadRef} className="visually-hidden" type="file" accept="image/*" onChange={selectPhoto} />
+              <input ref={uploadRef} className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectPhoto} />
               <div className="screening-note"><span className="screening-check"><Icon name="check" size={12} /></span><span><strong>Preliminary screening only</strong><small>No diagnosis is made in this prototype.</small></span><Icon name="chevron" size={15} /></div>
             </article>
           </section>
