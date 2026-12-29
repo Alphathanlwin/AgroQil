@@ -1541,7 +1541,7 @@ p {
   background: #26392d;
 }
 
-.photo-preview img {
+.photo-preview .photo-canvas {
   position: absolute;
   inset: 0;
   width: 100%;

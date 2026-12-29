@@ -8,9 +8,10 @@ const locations = {
 }
 
 const previewableImageTypes = new Set(['image/jpeg', 'image/png', 'image/webp'])
+const maxPreviewFileSize = 10 * 1024 * 1024
 
 function isPreviewableImage(file) {
-  return previewableImageTypes.has(file.type)
+  return file.size > 0 && file.size <= maxPreviewFileSize && previewableImageTypes.has(file.type)
 }
 
 const icons = {
@@ -97,10 +98,37 @@ function App() {
   const [assistantLanguage, setAssistantLanguage] = useState('en')
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false)
   const uploadRef = useRef(null)
+  const photoCanvasRef = useRef(null)
   const current = locations[location]
 
-  useEffect(() => () => {
-    if (photo) URL.revokeObjectURL(photo)
+  useEffect(() => {
+    if (!photo) return undefined
+    let cancelled = false
+    createImageBitmap(photo).then((bitmap) => {
+      if (cancelled) {
+        bitmap.close()
+        return
+      }
+      const canvas = photoCanvasRef.current
+      const context = canvas?.getContext('2d')
+      if (!canvas || !context) {
+        bitmap.close()
+        return
+      }
+      const scale = Math.min(1, 1200 / Math.max(bitmap.width, bitmap.height))
+      canvas.width = Math.max(1, Math.round(bitmap.width * scale))
+      canvas.height = Math.max(1, Math.round(bitmap.height * scale))
+      context.drawImage(bitmap, 0, 0, canvas.width, canvas.height)
+      bitmap.close()
+    }).catch(() => {
+      if (!cancelled) {
+        setPhoto(null)
+        setPhotoName('')
+      }
+    })
+    return () => {
+      cancelled = true
+    }
   }, [photo])
 
   const soilMoisture = savedReadings?.soil ?? current.soil
@@ -133,8 +161,7 @@ function App() {
     const file = event.target.files?.[0]
     if (!file) return
     if (!isPreviewableImage(file)) return
-    if (photo) URL.revokeObjectURL(photo)
-    setPhoto(URL.createObjectURL(file))
+    setPhoto(file)
     setPhotoName(file.name)
   }
 
@@ -308,15 +335,15 @@ function App() {
               </div>
               {photo ? (
                 <div className="photo-preview">
-                  <img src={photo} alt={`Selected crop sample: ${photoName}`} />
+                  <canvas ref={photoCanvasRef} className="photo-canvas" role="img" aria-label={`Selected crop sample: ${photoName}`} />
                   <div className="photo-overlay"><span className="scan-state"><i /> Image preview ready</span><button type="button" aria-label="Remove selected image" onClick={() => { setPhoto(''); setPhotoName(''); if (uploadRef.current) uploadRef.current.value = '' }}><Icon name="close" size={15} /></button></div>
                   <p>{photoName}</p>
                 </div>
               ) : (
-                <button type="button" className="upload-zone" onClick={() => uploadRef.current?.click()} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const file = event.dataTransfer.files?.[0]; if (file && isPreviewableImage(file)) { setPhoto(URL.createObjectURL(file)); setPhotoName(file.name) } }}>
+                <button type="button" className="upload-zone" onClick={() => uploadRef.current?.click()} onDragOver={(event) => event.preventDefault()} onDrop={(event) => { event.preventDefault(); const file = event.dataTransfer.files?.[0]; if (file && isPreviewableImage(file)) { setPhoto(file); setPhotoName(file.name) } }}>
                   <span className="upload-icon"><Icon name="upload" size={19} /></span>
                   <strong>Drop a rice leaf photo here</strong>
-                  <span>or <u>browse files</u> · JPG, PNG or WebP</span>
+                  <span>or <u>browse files</u> · JPG, PNG or WebP · up to 10 MB</span>
                 </button>
               )}
               <input ref={uploadRef} className="visually-hidden" type="file" accept="image/jpeg,image/png,image/webp" onChange={selectPhoto} />
