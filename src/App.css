@@ -698,6 +698,24 @@ p {
   background: #d6a64f;
 }
 
+.risk-high {
+  color: #a45d4d;
+  background: #fbebe6;
+}
+
+.risk-high i {
+  background: #c97761;
+}
+
+.risk-low {
+  color: #6f865c;
+  background: #eff3e9;
+}
+
+.risk-low i {
+  background: #8ca86d;
+}
+
 .metric-foot {
   display: flex;
   align-items: center;
@@ -741,6 +759,22 @@ p {
   height: 100%;
   border-radius: inherit;
   background: #d3a657;
+}
+
+.risk-meter-high {
+  background: #f4e3df;
+}
+
+.risk-meter-high i {
+  background: #c97761;
+}
+
+.risk-meter-low {
+  background: #e7eddf;
+}
+
+.risk-meter-low i {
+  background: #8ca86d;
 }
 
 .moisture-meter {

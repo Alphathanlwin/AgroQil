@@ -104,6 +104,7 @@ function App() {
     const wetRisk = current.rain > 100 ? 16 : 0
     return Math.min(92, Math.max(12, 28 + heatRisk + dryRisk + wetRisk))
   }, [current.rain, savedReadings, soilMoisture])
+  const riskLevel = riskScore >= 65 ? 'High' : riskScore >= 35 ? 'Watch' : 'Low'
 
   function updateReading(event) {
     const { name, value } = event.target
@@ -156,10 +157,10 @@ function App() {
         <div className="rail-rule" />
         <p className="rail-caption">Workspace</p>
         <nav className="rail-nav" aria-label="Main navigation">
-          <a className="rail-link active" href="#overview"><span className="rail-icon"><Icon name="sun" /></span><span>Overview</span></a>
-          <a className="rail-link" href="#field"><span className="rail-icon"><Icon name="pin" /></span><span>Field intelligence</span></a>
-          <a className="rail-link" href="#crop-health"><span className="rail-icon"><Icon name="leaf" /></span><span>Crop health</span><span className="nav-count">1</span></a>
-          <a className="rail-link" href="#assistant"><span className="rail-icon"><Icon name="spark" /></span><span>AgriQill assistant</span></a>
+          <a className="rail-link active" href="#overview" aria-label="Overview"><span className="rail-icon"><Icon name="sun" /></span><span>Overview</span></a>
+          <a className="rail-link" href="#field" aria-label="Field intelligence"><span className="rail-icon"><Icon name="pin" /></span><span>Field intelligence</span></a>
+          <a className="rail-link" href="#crop-health" aria-label="Crop health"><span className="rail-icon"><Icon name="leaf" /></span><span>Crop health</span><span className="nav-count">1</span></a>
+          <a className="rail-link" href="#assistant" aria-label="AgriQill assistant"><span className="rail-icon"><Icon name="spark" /></span><span>AgriQill assistant</span></a>
         </nav>
         <div className="rail-bottom">
           <div className="season-card">
@@ -227,8 +228,8 @@ function App() {
             </article>
             <article className="metric-card">
               <div className="metric-top"><span className="metric-label">Environmental risk</span><span className="metric-icon icon-amber"><Icon name="shield" size={17} /></span></div>
-              <div className="metric-value">{riskScore}<span className="metric-unit">/ 100</span><span className="risk-pill"><i /> Watch</span></div>
-              <div className="metric-foot"><span className="risk-meter"><i style={{ width: `${riskScore}%` }} /></span><span>Flood + weather signals</span></div>
+              <div className="metric-value">{riskScore}<span className="metric-unit">/ 100</span><span className={`risk-pill risk-${riskLevel.toLowerCase()}`}><i /> {riskLevel}</span></div>
+              <div className="metric-foot"><span className={`risk-meter risk-meter-${riskLevel.toLowerCase()}`}><i style={{ width: `${riskScore}%` }} /></span><span>Flood + weather signals</span></div>
             </article>
             <article className="metric-card">
               <div className="metric-top"><span className="metric-label">Soil moisture</span><span className="metric-icon icon-blue"><Icon name="droplet" size={17} /></span></div>
